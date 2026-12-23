@@ -257,6 +257,15 @@ Same constructor, same `.save()`, same `.stream()` — nothing else changes.
 
 ---
 
+## 🌐 Website
+
+The text-to-speech web app lives in [`web/`](web/) - a Next.js app with the same voices,
+optional translation, dictation, playback and MP3 downloads. See
+[`web/README.md`](web/README.md) for development and deployment.
+
+The site has its own `package.json`; the root scripts, `deno.json` tools and `tsconfig.json`
+exclude it, and `npm publish` only ships `dist/`.
+
 ## 📄 License
 
 MIT © [Qasim Ali](https://github.com/GlobalTechInfo)
