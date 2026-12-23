@@ -1,5 +1,7 @@
 # gspeak studio
 
+[![Netlify Status](https://api.netlify.com/api/v1/badges/13621358-38e5-499f-856f-5bf71d6ee60a/deploy-status)](https://app.netlify.com/projects/gspeak-studio/deploys)
+
 A text-to-speech web app built with Next.js and [gspeak](https://www.npmjs.com/package/gspeak),
 the Google TTS library for Node.js. Type or dictate text, pick one of 82 voices, optionally
 translate to the voice language first, then play or download the MP3.
