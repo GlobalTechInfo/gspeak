@@ -54,6 +54,20 @@ function parseBody(value: unknown): TtsRequest | null {
   };
 }
 
+function clientAddress(request: Request): string {
+  const headers = request.headers;
+  const forwarded = headers.get("x-forwarded-for")?.split(",");
+  const candidate =
+    headers.get("cf-connecting-ip") ??
+    headers.get("x-vercel-forwarded-for") ??
+    headers.get("x-nf-client-connection-ip") ??
+    headers.get("x-real-ip") ??
+    forwarded?.[forwarded.length - 1];
+
+  const address = candidate?.trim() ?? "";
+  return address.length > 0 ? address : "local";
+}
+
 function speak(text: string, lang: string): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
@@ -72,7 +86,7 @@ function speak(text: string, lang: string): Promise<Buffer> {
 }
 
 export async function POST(request: Request) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+  const ip = clientAddress(request);
   if (isRateLimited(ip)) {
     return NextResponse.json(
       { error: "Too many requests. Wait a minute and try again." },
@@ -102,10 +116,10 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
-  if (!(parsed.outputLang in LANGUAGES)) {
+  if (!Object.hasOwn(LANGUAGES, parsed.outputLang)) {
     return NextResponse.json({ error: "Unsupported voice language." }, { status: 400 });
   }
-  if (parsed.inputLang !== "auto" && !(parsed.inputLang in LANGUAGES)) {
+  if (parsed.inputLang !== "auto" && !Object.hasOwn(LANGUAGES, parsed.inputLang)) {
     return NextResponse.json({ error: "Unsupported input language." }, { status: 400 });
   }
 
@@ -125,12 +139,13 @@ export async function POST(request: Request) {
 
   try {
     const audio = await speak(spokenText, parsed.outputLang);
+    const spokenHeader = spokenText.length > 200 ? `${spokenText.slice(0, 200)}...` : spokenText;
     return new Response(new Uint8Array(audio), {
       headers: {
         "Content-Type": "audio/mpeg",
         "Content-Length": String(audio.byteLength),
         "Cache-Control": "no-store",
-        "X-Spoken-Text": encodeURIComponent(spokenText),
+        "X-Spoken-Text": encodeURIComponent(spokenHeader),
         "X-Translated": translated ? "1" : "0",
         "X-Translation-Failed": translationFailed ? "1" : "0",
       },

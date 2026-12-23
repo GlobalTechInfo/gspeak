@@ -45,6 +45,7 @@ export function SiteHeader() {
           </a>
           <a
             href="#studio"
+            aria-label="Open studio"
             className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent px-3 text-sm font-medium text-[#06251b] transition-colors hover:bg-[#4adeaa] sm:px-4"
           >
             <Icon name="play" className="size-3.5" />

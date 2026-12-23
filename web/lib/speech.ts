@@ -10,6 +10,7 @@ export interface SpeechRecognitionLike {
 }
 
 interface SpeechResultEvent {
+  resultIndex: number;
   results: ArrayLike<ArrayLike<{ transcript: string }>>;
 }
 

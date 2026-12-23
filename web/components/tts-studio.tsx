@@ -6,6 +6,7 @@ import { createRecognition, type SpeechRecognitionLike } from "@/lib/speech";
 import { Icon } from "./icons";
 
 const MAX_TEXT = 2000;
+const HISTORY_LIMIT = 4;
 
 const samples = [
   { lang: "en", text: "Hello! gspeak turns text into speech in more than eighty languages." },
@@ -18,6 +19,7 @@ interface AudioClip {
   sourceText: string;
   spokenText: string;
   translated: boolean;
+  translationFailed: boolean;
   lang: string;
 }
 
@@ -53,7 +55,6 @@ export function TtsStudio({ languages }: { languages: LanguageOption[] }) {
   const [translate, setTranslate] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [result, setResult] = useState<AudioClip | null>(null);
   const [history, setHistory] = useState<AudioClip[]>([]);
   const [dictating, setDictating] = useState(false);
@@ -91,7 +92,6 @@ export function TtsStudio({ languages }: { languages: LanguageOption[] }) {
 
     setLoading(true);
     setError(null);
-    setNotice(null);
 
     const controller = new AbortController();
     const timeout = window.setTimeout(() => {
@@ -121,15 +121,21 @@ export function TtsStudio({ languages }: { languages: LanguageOption[] }) {
         sourceText: trimmed,
         spokenText: decodeHeader(response.headers.get("X-Spoken-Text")) || trimmed,
         translated: response.headers.get("X-Translated") === "1",
+        translationFailed: response.headers.get("X-Translation-Failed") === "1",
         lang: outputLang,
       };
 
       setResult(clip);
-      setHistory((previous) => [clip, ...previous].slice(0, 4));
 
-      if (response.headers.get("X-Translation-Failed") === "1") {
-        setNotice("Translation was unavailable, so the original text was spoken.");
+      const retained = [clip, ...history];
+      const nextHistory = retained.slice(0, HISTORY_LIMIT);
+      for (const dropped of retained.slice(HISTORY_LIMIT)) {
+        if (dropped.url !== clip.url && !nextHistory.includes(dropped)) {
+          URL.revokeObjectURL(dropped.url);
+          urlsRef.current = urlsRef.current.filter((item) => item !== dropped.url);
+        }
       }
+      setHistory(nextHistory);
     } catch {
       if (controller.signal.aborted) {
         setError("The request took too long and was cancelled. Try shorter text.");
@@ -160,7 +166,7 @@ export function TtsStudio({ languages }: { languages: LanguageOption[] }) {
     recognition.interimResults = false;
     recognition.onresult = (event) => {
       let transcript = "";
-      for (const result of Array.from(event.results)) {
+      for (const result of Array.from(event.results).slice(event.resultIndex)) {
         transcript += result[0].transcript;
       }
       setText((previous) => `${previous}${previous ? " " : ""}${transcript.trim()}`.trim());
@@ -341,9 +347,9 @@ export function TtsStudio({ languages }: { languages: LanguageOption[] }) {
           </p>
         ) : null}
 
-        {notice ? (
+        {result?.translationFailed ? (
           <p className="mt-4 rounded-lg border border-warm/30 bg-warm/10 px-3 py-2 text-sm text-warm">
-            {notice}
+            Translation was unavailable, so the original text was spoken.
           </p>
         ) : null}
 
@@ -377,37 +383,39 @@ export function TtsStudio({ languages }: { languages: LanguageOption[] }) {
               Session history
             </p>
             <ul className="mt-3 space-y-1.5">
-              {history.slice(1).map((clip, index) => (
-                <li
-                  key={`${clip.url}-${index}`}
-                  className="flex items-center gap-3 rounded-lg border border-line/60 px-3 py-2"
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setResult(clip);
-                    }}
-                    className="grid size-7 shrink-0 place-items-center rounded-full bg-accent/10 text-accent transition-colors hover:bg-accent/20"
-                    aria-label={`Play ${languageName(languages, clip.lang)} clip`}
+              {history
+                .filter((clip) => clip.url !== result?.url)
+                .map((clip, index) => (
+                  <li
+                    key={`${clip.url}-${index}`}
+                    className="flex items-center gap-3 rounded-lg border border-line/60 px-3 py-2"
                   >
-                    <Icon name="play" className="size-3" />
-                  </button>
-                  <span className="min-w-0 flex-1 truncate text-sm text-muted">
-                    {clip.spokenText}
-                  </span>
-                  <span className="shrink-0 font-mono text-[10px] uppercase text-muted">
-                    {clip.lang}
-                  </span>
-                  <a
-                    href={clip.url}
-                    download={`gspeak-${clip.lang}.mp3`}
-                    className="shrink-0 text-muted transition-colors hover:text-foreground"
-                    aria-label="Download clip"
-                  >
-                    <Icon name="download" className="size-3.5" />
-                  </a>
-                </li>
-              ))}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setResult(clip);
+                      }}
+                      className="grid size-7 shrink-0 place-items-center rounded-full bg-accent/10 text-accent transition-colors hover:bg-accent/20"
+                      aria-label={`Play ${languageName(languages, clip.lang)} clip`}
+                    >
+                      <Icon name="play" className="size-3" />
+                    </button>
+                    <span className="min-w-0 flex-1 truncate text-sm text-muted">
+                      {clip.spokenText}
+                    </span>
+                    <span className="shrink-0 font-mono text-[10px] uppercase text-muted">
+                      {clip.lang}
+                    </span>
+                    <a
+                      href={clip.url}
+                      download={`gspeak-${clip.lang}.mp3`}
+                      className="shrink-0 text-muted transition-colors hover:text-foreground"
+                      aria-label="Download clip"
+                    >
+                      <Icon name="download" className="size-3.5" />
+                    </a>
+                  </li>
+                ))}
             </ul>
           </div>
         ) : null}

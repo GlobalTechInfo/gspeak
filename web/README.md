@@ -21,7 +21,7 @@ npm install
 npm run dev        # http://localhost:3000
 ```
 
-Node 20+ is required.
+Node `^20.19.0`, `^22.13.0` or `>=24` is required (the range in `engines`).
 
 ## How it works
 
@@ -49,11 +49,12 @@ This app uses a server route, so it is not a static export. Deploy it to any pla
 Next.js:
 
 - Vercel: import the repository and deploy (`vercel.json` is included).
-- Netlify: import the repository; the Next.js runtime handles the API route (`netlify.toml` is
-  included).
+- Netlify: import the repository and set the **Base directory** to `web`. The monorepo
+  detection only sets the package directory, which would run the library build instead of
+  `next build`. The Next.js runtime handles the API route (`netlify.toml` is included).
 - Cloudflare: use the [`@opennextjs/cloudflare`](https://opennext.js.org/cloudflare) adapter and
   the Node.js compatibility flag, since the TTS route needs Node APIs.
-- Anywhere else: `npm run build && npm start` on a Node 20+ host.
+- Anywhere else: `npm run build && npm start` on a Node `^20.19.0`, `^22.13.0` or `>=24` host.
 
 Set `NEXT_PUBLIC_SITE_URL` to the production origin so canonical, Open Graph, sitemap and robots
 URLs are correct.
