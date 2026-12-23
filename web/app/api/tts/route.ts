@@ -139,7 +139,9 @@ export async function POST(request: Request) {
 
   try {
     const audio = await speak(spokenText, parsed.outputLang);
-    const spokenHeader = spokenText.length > 200 ? `${spokenText.slice(0, 200)}...` : spokenText;
+    const spokenChars = Array.from(spokenText);
+    const spokenHeader =
+      spokenChars.length > 200 ? `${spokenChars.slice(0, 200).join("")}...` : spokenText;
     return new Response(new Uint8Array(audio), {
       headers: {
         "Content-Type": "audio/mpeg",

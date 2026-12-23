@@ -65,9 +65,8 @@ export function TtsStudio({ languages }: { languages: LanguageOption[] }) {
   const urlsRef = useRef<string[]>([]);
 
   useEffect(() => {
-    const urls = urlsRef.current;
     return () => {
-      for (const url of urls) {
+      for (const url of urlsRef.current) {
         URL.revokeObjectURL(url);
       }
     };
