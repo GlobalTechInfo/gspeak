@@ -16,7 +16,9 @@
     "typescript"
   ],
   "lint": {
-    "include": ["lib/"],
+    "include": [
+      "lib/"
+    ],
     "exclude": [
       "tests/",
       "bin/",
@@ -26,7 +28,8 @@
       "package*.json",
       "verify-languages.ts",
       "node_modules/",
-      "dist/"
+      "dist/",
+      "web/"
     ]
   },
   "exports": {
@@ -43,12 +46,13 @@
       "tests/**",
       "bin/**",
       "eslint.config.mjs",
-      "tsconfig.json",      
+      "tsconfig.json",
       "src/**",
       "package*.json",
       "verify-languages.ts",
       "node_modules/**",
-      "dist/**"
+      "dist/**",
+      "web/**"
     ]
   },
   "tasks": {
@@ -62,5 +66,8 @@
   "fmt": {
     "indentWidth": 2,
     "singleQuote": true
-  }
+  },
+  "exclude": [
+    "web"
+  ]
 }

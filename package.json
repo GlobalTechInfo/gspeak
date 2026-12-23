@@ -1,7 +1,7 @@
 {
   "name": "gspeak",
   "version": "1.0.0",
-  "description": "Google Text to Speech — a modern TypeScript rewrite of gtts with zero deprecated dependencies",
+  "description": "Google Text to Speech \u2014 a modern TypeScript rewrite of gtts with zero deprecated dependencies",
   "main": "dist/src/index.js",
   "types": "dist/src/index.d.ts",
   "bin": {
@@ -15,8 +15,8 @@
     "build": "tsc -p .",
     "prepublishOnly": "npm run build",
     "lint": "eslint src/**/*.ts bin/**/*.ts",
-    "test": "vitest run",
-    "test:coverage": "vitest run --coverage",
+    "test": "vitest run tests",
+    "test:coverage": "vitest run tests --coverage",
     "verify": "npm run build && npx ts-node verify-languages.ts"
   },
   "keywords": [
