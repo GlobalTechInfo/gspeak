@@ -14,6 +14,7 @@ A TypeScript rewrite of [gtts](https://www.npmjs.com/package/gtts) — drop-in c
 [![Downloads](https://img.shields.io/npm/dw/gspeak?style=flat-square&label=Downloads&color=green)](https://npmjs.com/package/gspeak)
 [![JSR Version](https://jsr.io/badges/@globaltech/gspeak?style=flat-square)](https://jsr.io/@globaltech/gspeak)
 
+**Open the studio: [gspeak-studio.netlify.app](https://gspeak-studio.netlify.app) Mirror Link: [Vercel](https://gspeak-studio.vercel.app) Give your text a voice.**
 
 </div>
 
@@ -258,6 +259,10 @@ Same constructor, same `.save()`, same `.stream()` — nothing else changes.
 ---
 
 ## 🌐 Website
+
+[![Netlify Status](https://api.netlify.com/api/v1/badges/13621358-38e5-499f-856f-5bf71d6ee60a/deploy-status)](https://app.netlify.com/projects/gspeak-studio/deploys)
+
+**Open the studio: [gspeak-studio.netlify.app](https://gspeak-studio.netlify.app) Mirror Link: [Vercel](https://gspeak-studio.vercel.app) Give your text a voice.**
 
 The text-to-speech web app lives in [`web/`](web/) - a Next.js app with the same voices,
 optional translation, dictation, playback and MP3 downloads. See
